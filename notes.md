@@ -39,3 +39,30 @@
 5. **What would happen to the data if two visitors saved at the same instant without a lock?**
 
    Their writes could overlap. One user's changes might overwrite the other's changes or damage the file.
+
+
+## Task 3: list
+
+| Address | Events shown |
+|---|---:|
+| category=Workshop | 2 |
+| when=upcoming | 4 |
+| when=past | 2 |
+| q=lab | 2 |
+| category=Talk&when=past | 0 |
+
+1. **What does `use ($category, $when, $q, $today)` do in the filter function?**
+
+   It allows the anonymous function to access these variables from outside the function.
+
+2. **Why is the date compared as a string ("2027-01-12" < "2027-02-01") and why does this work?**
+
+   Dates use YYYY-MM-DD format, so alphabetical string comparison also compares them in chronological order.
+
+3. **Why are the flash messages looked up in an array instead of printed?**
+
+   It prevents users from injecting harmful HTML or JavaScript through the URL. This helps prevent XSS attacks.
+
+4. **Which array functions calculate the statistics?**
+
+   array_filter(), array_column(), array_sum() and array_count_values().
