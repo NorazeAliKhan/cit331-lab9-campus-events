@@ -65,11 +65,41 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errors[] = "Description can have at most 300 characters.";
     }
 
+    // Poster upload validation
     $poster = null;
+    $file = $_FILES["poster"] ?? null;
 
-    // UPLOAD-LOGIC
+    if ($file !== null && $file["error"] !== UPLOAD_ERR_NO_FILE) {
+        if ($file["error"] !== UPLOAD_ERR_OK) {
+            $errors[] = "The poster could not be uploaded (error code " . (int) $file["error"] . ").";
+        } elseif ($file["size"] > 1_000_000) {
+            $errors[] = "The poster must be smaller than 1 MB.";
+        } else {
+            $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file["tmp_name"]);
 
-    // MOVE-UPLOAD
+            $allowed = [
+                "image/jpeg" => "jpg",
+                "image/png" => "png",
+                "image/webp" => "webp"
+            ];
+
+            if (!isset($allowed[$mime]) || getimagesize($file["tmp_name"]) === false) {
+                $errors[] = "The poster must be a real JPG, PNG or WEBP image.";
+            } else {
+                $poster = bin2hex(random_bytes(8)) . "." . $allowed[$mime];
+            }
+        }
+    }
+
+    // Save uploaded poster
+    if (
+        count($errors) === 0 &&
+        $poster !== null &&
+        !move_uploaded_file($file["tmp_name"], UPLOAD_DIR . $poster)
+    ) {
+        $errors[] = "The poster could not be saved on the server.";
+        $poster = null;
+    }
 
     if (count($errors) === 0) {
         $events = loadEvents();
@@ -88,6 +118,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         if (saveEvents($events)) {
             redirect("events.php?msg=added");
+        }
+
+        // Remove uploaded poster if event could not be saved
+        if ($poster !== null && is_file(UPLOAD_DIR . $poster)) {
+            unlink(UPLOAD_DIR . $poster);
         }
 
         $errors[] = "The event could not be saved. Try again later.";
@@ -149,8 +184,13 @@ require __DIR__ . "/includes/header.php";
     <textarea id="description" name="description"
               rows="4"><?= e($old["description"]) ?></textarea>
 
-    <label for="poster">Poster image (optional)</label>
-    <input type="file" id="poster" name="poster">
+    <label for="poster">Poster image (optional, JPG, PNG or WEBP, up to 1 MB)</label>
+    <input
+        type="file"
+        id="poster"
+        name="poster"
+        accept="image/jpeg,image/png,image/webp"
+    >
 
     <button type="submit">Save event</button>
     <a href="events.php">Cancel</a>
