@@ -16,3 +16,26 @@
 
 5. Why is an array of records the same shape as JSON?
    Both can store multiple objects with named properties and values.
+
+
+## Task 2: storage
+
+1. **What does LOCK_EX do and why does a web application need it?**
+
+   LOCK_EX locks the file while writing. It prevents two users from writing to the file at the same time and damaging the data.
+
+2. **What does loadEvents return when the file is damaged? Why not let the error show?**
+
+   It returns an empty array. This prevents the application from crashing and allows it to handle the problem safely.
+
+3. **Why is the data folder blocked with .htaccess?**
+
+   It prevents visitors from directly opening or downloading the JSON data file through a browser.
+
+4. **What did the test page print for each row?**
+
+   Events before: 6, Next ID: 7, Saved: yes, Events during test: 7, Event found: yes, Restored: yes, Events after: 6.
+
+5. **What would happen to the data if two visitors saved at the same instant without a lock?**
+
+   Their writes could overlap. One user's changes might overwrite the other's changes or damage the file.
