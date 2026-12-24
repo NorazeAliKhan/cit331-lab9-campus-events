@@ -89,3 +89,25 @@
 5. **Where should text be escaped: when it is saved or when it is printed? Why?**
 
    Text should be escaped when printed, using e(). This prevents HTML and JavaScript from executing while preserving the original data.
+
+
+## Task 6: Poster Upload
+
+| Test | Result |
+|---|---|
+| Normal PNG/JPG | Accepted; random filename generated; thumbnail displayed |
+| File over 1 MB | Rejected with size error |
+| fake.jpg (really text) | Rejected as not a real image |
+| Delete event with poster | Poster file removed from uploads folder |
+
+1. **Why do we check the MIME type instead of trusting the file extension?**
+
+   A file extension can be changed easily. MIME checking helps verify the actual file type.
+
+2. **Why is a random filename generated?**
+
+   It prevents filename conflicts and makes it harder to guess uploaded file names.
+
+3. **Why do we use move_uploaded_file()?**
+
+   It safely moves an uploaded temporary file to our uploads folder.

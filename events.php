@@ -164,7 +164,13 @@ require __DIR__ . "/includes/header.php";
         <tr class="<?= $ev["date"] < $today ? "past" : "" ?>">
 
             <td>
-                <!-- POSTER: will be completed in Task 6 -->
+                <?php if (!empty($ev["poster"])): ?>
+                    <img
+                        class="thumb"
+                        src="uploads/<?= e(basename((string) $ev["poster"])) ?>"
+                        alt="Poster of <?= e($ev["title"]) ?>"
+                    >
+                <?php endif; ?>
             </td>
 
             <td>
