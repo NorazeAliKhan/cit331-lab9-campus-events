@@ -66,3 +66,26 @@
 4. **Which array functions calculate the statistics?**
 
    array_filter(), array_column(), array_sum() and array_count_values().
+
+
+## Task 4: add
+
+1. **What is Post-Redirect-Get and which problem does it solve?**
+
+   After a successful POST, the server redirects to a GET page. It prevents duplicate form submissions when the user refreshes.
+
+2. **Which function validated the seats? What does it return for "ten"?**
+
+   filter_var() with FILTER_VALIDATE_INT validates seats. It returns false for "ten".
+
+3. **How is the date validated (two checks)?**
+
+   DateTimeImmutable::createFromFormat() checks the date format and validity. A second check ensures the date is not in the past.
+
+4. **What was the message when I changed the category value in DevTools?**
+
+   Choose a category from the list.
+
+5. **Where should text be escaped: when it is saved or when it is printed? Why?**
+
+   Text should be escaped when printed, using e(). This prevents HTML and JavaScript from executing while preserving the original data.
