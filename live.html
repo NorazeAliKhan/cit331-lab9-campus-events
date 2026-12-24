@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Events - Campus Events</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header class="site-header">
+    <h1>Campus Events Manager</h1>
+
+    <nav>
+        <a href="arrays.php">Arrays</a>
+        <a href="events.php">Events</a>
+        <a href="add.php">Add event</a>
+        <a href="live.html" class="active">Live (fetch)</a>
+    </nav>
+</header>
+
+<main class="page">
+
+    <h2>Live Events (Loaded with Fetch)</h2>
+
+    <div class="card toolbar">
+
+        <div>
+            <label for="cat">Category</label>
+            <select id="cat">
+                <option value="">All</option>
+                <option>Workshop</option>
+                <option>Talk</option>
+                <option>Competition</option>
+                <option>Social</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="when">When</label>
+            <select id="when">
+                <option value="all">All dates</option>
+                <option value="upcoming">Upcoming</option>
+            </select>
+        </div>
+
+        <div>
+            <button id="load">Load events</button>
+        </div>
+
+    </div>
+
+    <p id="status">Loading events...</p>
+
+    <div id="events" class="events-grid"></div>
+
+</main>
+
+<script>
+const category = document.getElementById("cat");
+const when = document.getElementById("when");
+const loadButton = document.getElementById("load");
+const statusText = document.getElementById("status");
+const eventsContainer = document.getElementById("events");
+
+async function loadEvents() {
+
+    statusText.textContent = "Loading events...";
+    eventsContainer.replaceChildren();
+
+    const params = new URLSearchParams();
+
+    if (category.value !== "") {
+        params.set("category", category.value);
+    }
+
+    params.set("when", when.value);
+
+    try {
+        const response = await fetch("api/events.php?" + params.toString());
+
+        if (!response.ok) {
+            throw new Error("HTTP error: " + response.status);
+        }
+
+        const data = await response.json();
+
+        statusText.textContent = data.count + " events found.";
+
+        data.events.forEach(event => {
+
+            const card = document.createElement("div");
+            card.className = "card";
+
+            const title = document.createElement("h3");
+            title.textContent = event.title;
+
+            const details = document.createElement("p");
+            details.textContent =
+                event.category + " | " +
+                event.date + " | " +
+                event.place;
+
+            const seats = document.createElement("p");
+            seats.textContent = "Available seats: " + event.seats;
+
+            const description = document.createElement("p");
+            description.textContent = event.description || "";
+
+            card.append(title, details, seats, description);
+
+            eventsContainer.appendChild(card);
+        });
+
+        if (data.count === 0) {
+            statusText.textContent = "No events found.";
+        }
+
+    } catch (error) {
+        statusText.textContent = "Could not load events: " + error.message;
+    }
+}
+
+loadButton.addEventListener("click", loadEvents);
+
+loadEvents();
+</script>
+
+</body>
+</html>

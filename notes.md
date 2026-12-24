@@ -111,3 +111,19 @@
 3. **Why do we use move_uploaded_file()?**
 
    It safely moves an uploaded temporary file to our uploads folder.
+
+
+## Task 7: attack table
+
+| # | What I did | What happened | Code that stopped it |
+|---|---|---|---|
+| 1 | Added an event title containing `<img src=x onerror=alert(1)>` | Displayed as text; no alert appeared. | `e()` function escapes HTML. |
+| 2 | Opened `events.php?q=<script>alert(1)</script>` | Script was displayed as text; it did not execute. | `e()` function escapes the search value. |
+| 3 | Opened `delete.php` directly in the browser. | Request was rejected with HTTP 405. | HTTP request method check in `delete.php`. |
+| 4 | Submitted `delete.php` with `id=abc`. | Event was not deleted; invalid ID was rejected. | ID validation in `delete.php`. |
+| 5 | Uploaded a 2 MB image. | Upload was rejected because it exceeded the size limit. | File size check in `add.php`. |
+| 6 | Uploaded a text file renamed to `.png`. | Upload was rejected because it was not a real image. | MIME type and `getimagesize()` checks in `add.php`. |
+| 7 | Opened `data/events.json` and `uploads/` in the browser. | Direct access was blocked and directory listing was refused. | `.htaccess` security rules. |
+| 8 | Opened the API with `id=1 OR 1=1`. | Returned a 404 JSON error. | `FILTER_VALIDATE_INT` in `api/events.php`. |
+
+Something I would still improve: I would add CSRF tokens to forms, a login system for admin pages, and use a proper database instead of a JSON file.
